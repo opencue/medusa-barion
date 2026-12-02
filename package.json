@@ -1,0 +1,55 @@
+{
+  "name": "medusa-barion",
+  "version": "0.1.0",
+  "description": "Barion Smart Gateway payment provider for Medusa v2",
+  "keywords": [
+    "medusa",
+    "medusa-plugin",
+    "payment",
+    "barion",
+    "ecommerce"
+  ],
+  "author": "opencue",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/opencue/medusa-barion.git"
+  },
+  "bugs": {
+    "url": "https://github.com/opencue/medusa-barion/issues"
+  },
+  "homepage": "https://github.com/opencue/medusa-barion#readme",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": ">=2.0.0",
+    "@medusajs/medusa": ">=2.0.0"
+  },
+  "devDependencies": {
+    "@medusajs/framework": "2.13.4",
+    "@medusajs/medusa": "2.13.4",
+    "@swc/core": "1.5.7",
+    "@swc/jest": "^0.2.36",
+    "@types/jest": "29.5.13",
+    "@types/node": "20.0.0",
+    "jest": "29.7.0",
+    "typescript": "5.6.3"
+  }
+}

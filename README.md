@@ -35,11 +35,22 @@ Implements the full `AbstractPaymentProvider` contract (initiate, authorize, cap
 
 ## Installation
 
+The `medusa-barion` package is not published to the public npm registry. Build it from this repository and install the generated tarball.
+Use Node.js 22 and pnpm 10 for the build.
+
 ```bash
-npm install medusa-barion
-# or
-pnpm add medusa-barion
+# Outside your Medusa project
+git clone https://github.com/opencue/medusa-barion.git
+cd medusa-barion
+pnpm install --frozen-lockfile
+pnpm run build
+npm pack --ignore-scripts
+
+# In your Medusa backend
+pnpm add /path/to/medusa-barion/medusa-barion-0.1.0.tgz
 ```
+
+If the version changes, use the filename printed by `npm pack`. Keep the tarball available to your deployment or publish it to your own registry for CI.
 
 ---
 
@@ -100,7 +111,7 @@ The full provider id registered in Medusa is `pp_barion_barion`.
 ```dotenv
 BARION_POS_KEY=your-pos-key-here
 BARION_PAYEE_EMAIL=shop@example.com
-BARION_ENV=prod          # "test" for sandbox
+BARION_ENV=test          # only use "prod" with live credentials
 BARION_REDIRECT_URL=https://example.com/checkout/return
 BARION_CALLBACK_URL=https://admin.example.com/hooks/payment/barion_barion
 
@@ -115,7 +126,9 @@ CONTACT_NOTIFY_EMAIL=admin@example.com
 
 ## Store API routes
 
-The plugin ships two optional route handlers. Copy them into your project's `src/api/` directory, or import them directly:
+The package exports two optional route handlers. Register them explicitly if your
+checkout uses them, and apply your storefront's cart-access rules before exposing
+them:
 
 ### `POST /store/barion/start`
 
@@ -151,14 +164,15 @@ Read-only poll endpoint. Use this after the customer returns from the Barion pag
 
 Poll with exponential back-off until `status` is `"succeeded"` or terminal.
 
-**Copy route files into your project:**
+**Route entry points in your project:**
 
-```
-src/api/store/barion/start/route.ts   ← POST /store/barion/start
-src/api/store/barion/status/route.ts  ← GET  /store/barion/status
-```
+```ts
+// src/api/store/barion/start/route.ts
+export { POST } from "medusa-barion/routes/start"
 
-The route files import from `medusa-barion` and have no other shop-specific dependencies.
+// src/api/store/barion/status/route.ts
+export { GET } from "medusa-barion/routes/status"
+```
 
 ---
 
@@ -166,10 +180,11 @@ The route files import from `medusa-barion` and have no other shop-specific depe
 
 `src/subscribers/barion-webhook.ts` handles cases where the Barion payment succeeds but the Medusa cart is not completed (e.g. a timing race or a lost webhook).
 
-**Copy it into your project:**
+**Register it in your project:**
 
-```
-src/subscribers/barion-webhook.ts
+```ts
+// src/subscribers/barion-webhook.ts
+export { default, config } from "medusa-barion/subscribers/barion-webhook"
 ```
 
 It listens to `PaymentWebhookEvents.WebhookReceived` and schedules delayed re-checks (15 s / 30 s / 75 s). If the cart is still not completed after all re-checks, it sends an alert via the `barion-orphan-payment` notification template.
@@ -249,9 +264,7 @@ Tests use Jest with `@swc/jest` for fast TypeScript compilation. No real Barion 
 
 ### Telepítés és konfiguráció
 
-```bash
-npm install medusa-barion
-```
+Kövesse a [forrásból telepítés lépéseit](#installation), majd a létrehozott `.tgz` fájlt telepítse a Medusa backendbe.
 
 A `medusa-config.ts` fájlban a fizetési szolgáltató regisztrálása:
 
@@ -290,7 +303,7 @@ export default defineConfig({
 ```dotenv
 BARION_POS_KEY=ide-a-barion-poskey
 BARION_PAYEE_EMAIL=shop@pelda.hu
-BARION_ENV=prod              # teszt esetén: test
+BARION_ENV=test              # prod csak éles hitelesítő adatokkal
 BARION_REDIRECT_URL=https://pelda.hu/checkout/visszateres
 BARION_CALLBACK_URL=https://admin.pelda.hu/hooks/payment/barion_barion
 CONTACT_NOTIFY_EMAIL=admin@pelda.hu

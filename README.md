@@ -338,3 +338,12 @@ Ha a Barion webhook a Medusa saját feldolgozása előtt érkezik, a `src/subscr
 ## License
 
 MIT © opencue
+
+## Star History
+
+<a href="https://github.com/opencue/medusa-barion/stargazers">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=opencue/medusa-barion&amp;type=Date&amp;theme=dark">
+    <img alt="GitHub Star History for opencue/medusa-barion" src="https://api.star-history.com/svg?repos=opencue/medusa-barion&amp;type=Date">
+  </picture>
+</a>

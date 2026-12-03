@@ -1,0 +1,42 @@
+name: Plugin CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.30.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm test --runInBand
+      - name: Verify the npm package contains its public entry points
+        run: |
+          npm pack --ignore-scripts --dry-run --json > "$RUNNER_TEMP/package.json"
+          node - "$RUNNER_TEMP/package.json" <<'NODE'
+          const assert = require("node:assert/strict")
+          const { main, types, exports } = require("./package.json")
+          const [{ files }] = require(process.argv[2])
+          const packed = new Set(files.map(({ path }) => path))
+          const targets = (value) => typeof value === "string"
+            ? [value] : Object.values(value ?? {}).flatMap(targets)
+          for (const file of [main, types, ...targets(exports)]) {
+            assert.ok(packed.has(file.replace(/^\.\//, "")), `Missing from package: ${file}`)
+          }
+          NODE
